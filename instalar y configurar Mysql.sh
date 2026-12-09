@@ -1,38 +1,60 @@
-#descargar mysql zip desde su pagina oficial
+# Instalación manual de MySQL 8.4.0 en Windows (ZIP)
+# Resumen de comandos. La guía completa está en README.md
+# Todos los comandos se ejecutan en cmd (Símbolo del sistema) como administrador
+
+# 1. Descargar y extraer
+    # descargar el ZIP de MySQL 8.4.0 desde la página oficial
     https://dev.mysql.com/downloads/mysql/
 
-# extraer el zip en el disco C:
-    "C:\MySQL"
+    # extraer el ZIP en una carpeta con el número de versión y sin espacios
+    # para tener varias versiones, cada una va en su propia carpeta (ej. C:\MySQL-9.0.0)
+    C:\MySQL-8.4.0
 
-# dentro del directorio MySQl creamos un archivo my.ini con los siguientes datos:
+# 2. Configurar my.ini
+    # crear el archivo C:\MySQL-8.4.0\my.ini con el siguiente contenido:
     [mysqld]
-    # establecer la direccion de la carpeta de mysql
-    basedir="C:\MySQL 8.4.0"
-    # establecer la carpeta que contendra los datos que se generaran al inicializar MySQl por primera vez
-    # Nota: la carpeta mydata debe existir, la carpeta data sera generada de forma automatica
-    datadir="C:\MySQL 8.4.0\mydata\data"
+    # carpeta de instalación de MySQL
+    basedir=C:/MySQL-8.4.0
+    # carpeta de datos (la carpeta data se crea sola al inicializar y no debe existir antes)
+    datadir=C:/MySQL-8.4.0/data
+    # puerto del servidor (con varias versiones, cada una debe usar un puerto distinto)
+    port=3306
 
-# si no se ha configurado el contraseña para el usuario root entonces realizar lo siguiente
-# esto aplica para errores del tipo -> ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
-# todos los comandos se ejecutan en cmd o terminal
-    # inicializar mysql en modo inseguro para configurar el contraseña del administrador (root)
-    mysqld  --initialize-insecure
+# 3. Inicializar el servidor (solo la primera vez)
+    # abrir cmd como administrador y ubicarse en la carpeta bin de MySQL
+    cd /d C:\MySQL-8.4.0\bin
 
-    # entrar a mysql como root sin contraseña
-    mysql -u root --skip-password
+    # inicializar en modo inseguro (usuario root sin contraseña)
+    mysqld --initialize-insecure
 
-    # usar el comando ALTER USER para asignar una nueva contraseña para el usuario root
-    ALTER USER 'root'@'localhost' IDENTIFIED BY 'contraseña-personalizada';
+# 4. Iniciar MySQL (desde la carpeta bin)
+    # existen dos formas de iniciar MySQL
 
-# INICIANDO EL SERVIDOR
-    # existen dos formas de inicializar mysql
+    # Opción A: como servicio de Windows con el nombre de la versión
+    mysqld --install MySQL84 --defaults-file="C:\MySQL-8.4.0\my.ini"
+    net start MySQL84   # iniciar servicio
+    net stop MySQL84    # detener servicio
+    sc delete MySQL84   # eliminar servicio
 
-    # inicilizandolo como servicio de windows   que posteriormente requerira de una gestor de base de datos
-    net start MySQL # iniciar servicio
-    net stop MySQL # detener servicio
-
-    # inicializandolo directamente desde la terminal y desde alli ejecutar las consultas
+    # Opción B: directamente desde la terminal (no cerrar la consola; Ctrl+C para detener)
     mysqld --console
 
+# 5. Conectarse y establecer la contraseña de root (desde la carpeta bin)
+    # con el servidor en marcha, en otra terminal:
+    mysql -u root --skip-password
 
-# Se recomienda que la carpeta bin de mysql se debe asignar en las variables de entorno de windows para una mejor experiencia
+    # dentro de MySQL, asignar una contraseña al usuario root
+    ALTER USER 'root'@'localhost' IDENTIFIED BY 'contraseña-personalizada';
+    EXIT;
+
+    # a partir de ahí, conectarse con contraseña (con otro puerto agregar -P 3307)
+    mysql -u root -p
+
+# Múltiples versiones (resumen)
+    # carpeta, datadir, port y servicio propios para cada versión
+    # ej. 9.0.0 -> C:\MySQL-9.0.0, port=3307, servicio MySQL90
+    mysqld --install MySQL90 --defaults-file="C:\MySQL-9.0.0\my.ini"
+    # no agregar bin al Path si hay varias versiones; abrir la terminal en la carpeta bin de cada una
+
+# Opcional (solo con una versión): agregar C:\MySQL-8.4.0\bin al Path de Windows
+    # permite ejecutar mysqld y mysql desde cualquier carpeta; no es necesario para esta guía
