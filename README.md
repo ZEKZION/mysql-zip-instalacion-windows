@@ -1,102 +1,162 @@
-# Instalación manual de MySQL 8.4.0 en Windows
+# Instalación manual de MySQL 8.4.0 en Windows (ZIP)
 
-Este manual describe los pasos para instalar MySQL 8.4.0 de forma manual en un sistema Windows. Se asume que tiene acceso a una cuenta de administrador en el sistema.
-## Descarga e instalación de MySQL
+Guía para instalar MySQL 8.4.0 en Windows a partir del archivo ZIP, sin instalador. Requiere una cuenta con permisos de administrador.
 
-### Descargar MySQL:
-* Descargue el archivo ZIP de MySQL 8.4.0 para Windows desde la página oficial de MySQL: https://dev.mysql.com/downloads/mysql/
-* Extraiga el contenido del archivo ZIP descargado en un directorio de su elección, por ejemplo: `C:\MySQL`.
+La carpeta de instalación y el servicio incluyen el número de versión (`C:\MySQL-8.4.0` y `MySQL84`) para poder tener varias versiones del servidor en el mismo equipo.
 
-## Configuración de MySQL
+## 1. Descargar y extraer
 
-1.  Crear archivo `my.ini`: Cree un archivo llamado `my.ini` dentro del directorio de instalación de MySQL (`C:\MySQL` en este caso). Luego agregue el siguiente contenido al archivo:
+1. Descarga el ZIP de MySQL 8.4.0 para Windows desde https://dev.mysql.com/downloads/mysql/
+2. Extrae el contenido en `C:\MySQL-8.4.0`, de modo que exista `C:\MySQL-8.4.0\bin`.
 
-    ```ini
-    [mysqld]
-    basedir="C:\MySQL 8.4.0"
-    datadir="C:\MySQL 8.4.0\data"
-    ```
-## Agregar MySQL a las variables de entorno de Windows
-- Agregar carpeta `bin` de MySQL a las variables de entorno. De esa manera, será sencillo el acceso a los comandos de MySQL.
+> Usa el número de versión en el nombre de la carpeta y evita espacios (`MySQL-8.4.0` y no `MySQL 8.4.0`). Para otra versión, por ejemplo 9.0.0, usa `C:\MySQL-9.0.0`.
 
-    - Abrir Propiedades del sistema: Presione `Windows + R` para abrir el cuadro de diálogo "Ejecutar". Escriba `sysdm.cpl` y presione `Enter`.
+## 2. Configurar `my.ini`
 
-    - En la ventana `Propiedades del sistema`, haga clic en la pestaña `Opciones Avanzadas`. Luego haga clic en el botón `Variables de entorno...`.
+Crea el archivo `C:\MySQL-8.4.0\my.ini` con este contenido:
 
-    - En la sección `Variables del sistema`, seleccione la variable `Path` y haga clic en el botón `Editar...`.
+```ini
+[mysqld]
+basedir=C:/MySQL-8.4.0
+datadir=C:/MySQL-8.4.0/data
+port=3306
+```
 
-    - Al final del valor de la variable `Path`, agregue un punto y coma (`;`) seguido de la ruta completa a la carpeta bin de MySQL. Por ejemplo:
+> Usa `/` o `\\` en las rutas del `my.ini`. La carpeta `data` la crea MySQL al inicializar y no debe existir antes.
 
-        ```cmd
-        C:\MySQL 8.4.0\bin
-        ```
+## 3. Inicializar el servidor (solo la primera vez)
 
-    - Haga clic en `Aceptar` en todas las ventanas abiertas para guardar los cambios.
+El comando de inicialización debe ejecutarse con la terminal abierta **en la carpeta `bin`** de MySQL (`C:\MySQL-8.4.0\bin`), porque es ahí donde está el programa `mysqld.exe`.
 
-Con estos pasos, habrá instalado y configurado MySQL 8.4.0 de forma manual en su sistema Windows. Recuerde que puede iniciar el servidor MySQL como servicio o desde la terminal, y que es recomendable agregar la carpeta bin a las variables de entorno para facilitar el acceso a los comandos de MySQL.
-    
-## Iniciar servicio de MySQL
-Existen dos maneras de iniciar el servicio de MySQL0.
-### Instalar Servicio de Windows:
- ```cmd
-mysqld --install
- ```
-**Iniciar servicio:**
- ```cmd
- net start MySQL
- ```
-    
-**Detener servicio:**:
- ```cmd
- net stop MySQL
- ```
-    
-### Intefaz desde la terminal:
-    
-**Iniciar MySQL:** 
-    
+1. Abre el menú Inicio y escribe `cmd`.
+2. Haz clic derecho en **Símbolo del sistema** y elige **Ejecutar como administrador**.
+3. Ve a la carpeta `bin`:
+
+   ```cmd
+   cd /d C:\MySQL-8.4.0\bin
+   ```
+
+4. Comprueba que el prompt muestre la ruta de la carpeta `bin`:
+
+   ```cmd
+   C:\MySQL-8.4.0\bin>
+   ```
+
+5. Ejecuta el comando:
+
+   ```cmd
+   mysqld --initialize-insecure
+   ```
+
+Esto crea la carpeta `data` y deja al usuario `root` **sin contraseña**.
+
+> Alternativa para abrir la terminal en esa carpeta: en el Explorador de archivos entra a `C:\MySQL-8.4.0\bin`, haz clic en la barra de direcciones, escribe `cmd` y presiona `Enter`.
+>
+> No necesitas agregar `bin` a las variables de entorno (`Path`). Esa configuración es opcional y se explica al final.
+
+## 4. Iniciar MySQL
+
+Elige una de las dos opciones. Usa la misma terminal de administrador, ubicada en la carpeta `bin`.
+
+**Opción A: como servicio de Windows (nombre `MySQL84`)**
+
 ```cmd
- mysqld --console
-```
-El comando inicializará MySQL para escuchar peticiones desde otros IDES o Gestores de Base de Datos. Se recomienda no cerrar la consola mientras se trabaja con MySQL.
- **Detener MySQL:** Presione `Ctrl+C` en la consola para detener el proceso de MySQL.
-## Ingresar a MySQL 
-   Ingresar como usuario `root` a MySQL. En este caso, la instalacion fue mediante el archivo comprimido zip de MySQL. Por lo tanto, el usuario y contraseña por defecto es `root`.
-  ```powershell
-   mysql u root - p
-  ```
-
-
-## Establecer contraseña para el usuario `root` cuando se obtiene el siguiente error:
- ``` powershell
- ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
- ```
-
-
-Inicializar MySQL en modo inseguro: Abra la terminal y ejecute el siguiente comando:
-
-```powershell
- mysqld --initialize-insecure
+mysqld --install MySQL84 --defaults-file="C:\MySQL-8.4.0\my.ini"
+net start MySQL84
 ```
 
-Ingresar a MySQL como `root`: Ejecute el siguiente comando para iniciar MySQL y acceder como root sin contraseña:
+Para detenerlo:
 
- ```powershell
-  mysql -u root --skip-password
- ```
+```cmd
+net stop MySQL84
+```
 
-Una vez que se accede a la consola mysql, se debe establecer la contraseña para el usuario `root`:
+Para eliminar el servicio:
 
-  ```sql
-  ALTER USER 'root'@'localhost' IDENTIFIED BY 'contraseña-personalizada';
-  ```
+```cmd
+sc delete MySQL84
+```
 
-Para salir de MySQL escriba el comando `exit;`
+> El nombre del servicio se indica justo después de `--install`. Si no se indica, se usa `MySQL`. Evita espacios en el nombre.
+>
+> El servicio guarda la ruta completa de `mysqld.exe`, así que no depende del `Path`.
 
+**Opción B: desde la terminal**
 
-Notas:
+```cmd
+mysqld --console
+```
 
-    Asegúrese de tener acceso a una cuenta de administrador en el sistema Windows para realizar la instalación.
-    La ruta de instalación de MySQL puede variar según su configuración.
-    Si encuentra algún error durante la instalación, consulte la documentación oficial de MySQL.
-    MySQLzip trae consigo las credenciales de usuario = "root" y password="root" por defecto.
+Mantén la consola abierta mientras trabajas. Para detenerlo, presiona `Ctrl+C`.
+
+## 5. Conectarse y establecer la contraseña de `root`
+
+Con el servidor en marcha, abre otra terminal en la carpeta `bin` (`C:\MySQL-8.4.0\bin`):
+
+```cmd
+mysql -u root --skip-password
+```
+
+Dentro de MySQL, define la contraseña:
+
+```sql
+ALTER USER 'root'@'localhost' IDENTIFIED BY 'tu-contraseña-segura';
+EXIT;
+```
+
+A partir de ahí, conéctate con:
+
+```cmd
+mysql -u root -p
+```
+
+## Múltiples versiones de MySQL
+
+Puedes tener varias versiones instaladas en el mismo equipo si cada una está aislada de las demás:
+
+| Elemento | MySQL 8.4.0 | MySQL 9.0.0 (ejemplo) |
+|---|---|---|
+| Carpeta | `C:\MySQL-8.4.0` | `C:\MySQL-9.0.0` |
+| `datadir` | `C:/MySQL-8.4.0/data` | `C:/MySQL-9.0.0/data` |
+| Puerto (`port`) | `3306` | `3307` |
+| Puerto X (`mysqlx_port`) | `33060` | `33070` |
+| Servicio de Windows | `MySQL84` | `MySQL90` |
+
+Reglas a seguir:
+
+- **Carpeta propia por versión.** Extrae cada ZIP en su carpeta con el número de versión. No mezcles archivos de versiones distintas.
+- **`datadir` propio.** Nunca compartas el directorio de datos entre versiones. Cada una debe inicializarse por separado (paso 3), desde la carpeta `bin` de esa versión.
+- **Puertos distintos.** Dos servidores no pueden escuchar en el mismo puerto al mismo tiempo. Define `port` y, si usas el protocolo X, `mysqlx_port` distintos en el `my.ini` de cada versión.
+- **Un servicio por versión.** Instala cada servicio con su nombre y su propio `--defaults-file`, por ejemplo: `mysqld --install MySQL90 --defaults-file="C:\MySQL-9.0.0\my.ini"`.
+- **No uses el `Path` con varias versiones.** Si varias carpetas `bin` están en el `Path`, Windows ejecuta el primer `mysqld` o `mysql` que encuentre y podrías usar la versión equivocada. Abre la terminal en la carpeta `bin` de la versión que quieres usar o escribe la ruta completa, por ejemplo `C:\MySQL-9.0.0\bin\mysqld`.
+- **Conectarse a cada servidor.** Indica el puerto: `mysql -u root -p -P 3307` (en `localhost` también puede ser necesario añadir `--protocol=TCP`).
+- **Ver los servicios instalados.** Ejecuta `sc query state= all` o abre `services.msc` y busca los nombres `MySQL84`, `MySQL90`, etc.
+
+## Opcional: agregar `bin` al `Path` (solo con una versión)
+
+Este paso no es necesario para seguir la guía. Sirve únicamente para ejecutar `mysqld` y `mysql` desde cualquier carpeta cuando solo tienes **una** versión instalada. No lo uses si vas a tener varias versiones.
+
+1. Presiona `Windows + R`, escribe `sysdm.cpl` y pulsa `Enter`.
+2. Ve a **Opciones avanzadas** > **Variables de entorno...**
+3. En **Variables del sistema**, selecciona `Path` > **Editar...** > **Nuevo**.
+4. Agrega `C:\MySQL-8.4.0\bin` y acepta todas las ventanas.
+5. Abre una terminal nueva para que el cambio surta efecto.
+
+## Solución de problemas
+
+**`ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)`**
+`root` ya tiene contraseña, o el servidor se inicializó de otra forma. Si es una instalación nueva sin datos importantes, borra la carpeta `data`, repite el paso 3 y sigue desde el paso 5.
+
+**`mysqld` o `mysql` no se reconocen**
+La terminal no está en la carpeta `bin`. Ábrela en `C:\MySQL-8.4.0\bin` (paso 3) o, si solo usas una versión, configura el `Path` como se explica en el apartado opcional.
+
+**`A Windows service with the name MySQL84 already exists`**
+Ya hay un servicio con ese nombre. Elimínalo con `sc delete MySQL84` (terminal como administrador) o elige otro nombre.
+
+**El servicio no inicia con varias versiones**
+Revisa que el puerto (`port`) y el `datadir` no se repitan en otra versión y que el servicio apunte a su `my.ini` correcto.
+
+## Notas
+
+- La ruta de instalación puede variar. Si la cambias, actualiza `my.ini` y el parámetro `--defaults-file` (y el `Path`, si lo configuraste).
+- Si hay errores, consulta la [documentación oficial de MySQL](https://dev.mysql.com/doc/).
